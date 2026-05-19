@@ -1,0 +1,648 @@
+import { useState } from "react";
+
+const woodTypes = [
+  { name: "Teak", pricePerSqFt: 85, density: "High" },
+  { name: "Sheesham", pricePerSqFt: 60, density: "High" },
+  { name: "Pine", pricePerSqFt: 35, density: "Medium" },
+  { name: "Mango Wood", pricePerSqFt: 45, density: "Medium" },
+  { name: "Bamboo", pricePerSqFt: 25, density: "Low" },
+  { name: "Oak", pricePerSqFt: 75, density: "High" },
+];
+
+const catalog = [
+  {
+    id: 1,
+    name: "Royal Sofa Set",
+    category: "Sofa",
+    desc: "3-seater with carved legs",
+    emoji: "🛋️",
+    baseArea: 24,
+    color: "#8B4513",
+    accent: "#D4A017",
+  },
+  {
+    id: 2,
+    name: "King Bed Frame",
+    category: "Bed",
+    desc: "Platform bed with headboard",
+    emoji: "🛏️",
+    baseArea: 48,
+    color: "#5C3317",
+    accent: "#C8860A",
+  },
+  {
+    id: 3,
+    name: "Wardrobe Cabinet",
+    category: "Cabinet",
+    desc: "4-door sliding wardrobe",
+    emoji: "🚪",
+    baseArea: 36,
+    color: "#6B3A2A",
+    accent: "#E0A030",
+  },
+  {
+    id: 4,
+    name: "Dining Table",
+    category: "Table",
+    desc: "6-seater with inlay work",
+    emoji: "🍽️",
+    baseArea: 30,
+    color: "#7B4F2E",
+    accent: "#B8860B",
+  },
+  {
+    id: 5,
+    name: "Study Desk",
+    category: "Table",
+    desc: "With drawers & shelf",
+    emoji: "📚",
+    baseArea: 18,
+    color: "#4A3728",
+    accent: "#CD853F",
+  },
+  {
+    id: 6,
+    name: "TV Unit",
+    category: "Cabinet",
+    desc: "Modern wall-mounted design",
+    emoji: "📺",
+    baseArea: 20,
+    color: "#3D2B1F",
+    accent: "#DAA520",
+  },
+  {
+    id: 7,
+    name: "Bookshelf",
+    category: "Cabinet",
+    desc: "5-tier open shelf",
+    emoji: "📖",
+    baseArea: 15,
+    color: "#5A3E2B",
+    accent: "#C87941",
+  },
+  {
+    id: 8,
+    name: "Center Table",
+    category: "Table",
+    desc: "Round with glass top",
+    emoji: "☕",
+    baseArea: 12,
+    color: "#6E4B30",
+    accent: "#BFA050",
+  },
+];
+
+const portfolioItems = [
+  { id: 1, emoji: "🪑", title: "Custom Chair", year: "2024" },
+  { id: 2, emoji: "🚿", title: "Bathroom Vanity", year: "2024" },
+  { id: 3, emoji: "🛋️", title: "L-Shaped Sofa", year: "2023" },
+  { id: 4, emoji: "🗄️", title: "Office Cabinet", year: "2023" },
+];
+
+export default function KashtaKala() {
+  const [tab, setTab] = useState("catalog");
+  const [favorites, setFavorites] = useState([]);
+  const [selectedItem, setSelectedItem] = useState(null);
+  const [filterCat, setFilterCat] = useState("All");
+  const [quotes, setQuotes] = useState([]);
+  const [portfolioList, setPortfolioList] = useState(portfolioItems);
+  const [showPortfolioForm, setShowPortfolioForm] = useState(false);
+  const [newWork, setNewWork] = useState({ title: "", emoji: "🪑" });
+
+  // Estimator state
+  const [length, setLength] = useState("");
+  const [width, setWidth] = useState("");
+  const [wood, setWood] = useState(woodTypes[0]);
+  const [labor, setLabor] = useState("500");
+  const [estimateResult, setEstimateResult] = useState(null);
+  const [selectedDesign, setSelectedDesign] = useState(null);
+
+  const toggleFav = (id) =>
+    setFavorites((f) => (f.includes(id) ? f.filter((x) => x !== id) : [...f, id]));
+
+  const categories = ["All", ...new Set(catalog.map((c) => c.category))];
+  const filtered =
+    filterCat === "All" ? catalog : catalog.filter((c) => c.category === filterCat);
+
+  const calculate = () => {
+    const l = parseFloat(length);
+    const w = parseFloat(width);
+    if (!l || !w) return;
+    const sqft = l * w;
+    const materialCost = sqft * wood.pricePerSqFt;
+    const laborCost = parseFloat(labor) || 0;
+    const total = materialCost + laborCost;
+    const result = {
+      sqft: sqft.toFixed(2),
+      materialCost: materialCost.toFixed(0),
+      laborCost: laborCost.toFixed(0),
+      total: total.toFixed(0),
+      wood: wood.name,
+      design: selectedDesign?.name || "Custom",
+    };
+    setEstimateResult(result);
+  };
+
+  const saveQuote = () => {
+    if (!estimateResult) return;
+    setQuotes((q) => [
+      { ...estimateResult, id: Date.now(), date: new Date().toLocaleDateString("en-IN") },
+      ...q,
+    ]);
+    alert("Quote saved!");
+  };
+
+  const styles = {
+    app: {
+      fontFamily: "'Playfair Display', Georgia, serif",
+      background: "#1A0F0A",
+      minHeight: "100vh",
+      color: "#F5E6D0",
+      maxWidth: 480,
+      margin: "0 auto",
+      position: "relative",
+      overflowX: "hidden",
+    },
+    header: {
+      background: "linear-gradient(135deg, #2C1810 0%, #4A2518 50%, #2C1810 100%)",
+      padding: "20px 20px 16px",
+      borderBottom: "2px solid #8B4513",
+      position: "sticky",
+      top: 0,
+      zIndex: 100,
+    },
+    logo: {
+      display: "flex",
+      alignItems: "center",
+      gap: 10,
+    },
+    logoIcon: {
+      fontSize: 28,
+    },
+    logoText: {
+      fontSize: 22,
+      fontWeight: "700",
+      color: "#D4A017",
+      letterSpacing: 1,
+      textShadow: "0 1px 4px rgba(0,0,0,0.5)",
+    },
+    tagline: {
+      fontSize: 11,
+      color: "#A07850",
+      letterSpacing: 2,
+      textTransform: "uppercase",
+      marginTop: 2,
+      fontFamily: "'Georgia', serif",
+      fontStyle: "italic",
+    },
+    nav: {
+      display: "flex",
+      background: "#120A06",
+      borderBottom: "1px solid #3A2010",
+      overflowX: "auto",
+    },
+    navBtn: (active) => ({
+      flex: "0 0 auto",
+      padding: "12px 16px",
+      border: "none",
+      background: "none",
+      color: active ? "#D4A017" : "#7A5C40",
+      fontSize: 12,
+      fontFamily: "'Georgia', serif",
+      fontWeight: active ? "700" : "400",
+      cursor: "pointer",
+      borderBottom: active ? "2px solid #D4A017" : "2px solid transparent",
+      whiteSpace: "nowrap",
+      transition: "all 0.2s",
+      letterSpacing: 0.5,
+    }),
+    body: {
+      padding: "16px",
+      paddingBottom: 80,
+    },
+    sectionTitle: {
+      fontSize: 18,
+      color: "#D4A017",
+      fontWeight: "700",
+      marginBottom: 4,
+    },
+    sectionSub: {
+      fontSize: 12,
+      color: "#8A6A50",
+      marginBottom: 16,
+      fontStyle: "italic",
+    },
+    card: (accent) => ({
+      background: `linear-gradient(145deg, #2A1810, #1E1008)`,
+      border: `1px solid ${accent}44`,
+      borderRadius: 12,
+      marginBottom: 14,
+      overflow: "hidden",
+      cursor: "pointer",
+      transition: "transform 0.15s",
+    }),
+    cardHeader: (color, accent) => ({
+      background: `linear-gradient(135deg, ${color}, ${color}CC)`,
+      padding: "20px 16px",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "space-between",
+      borderBottom: `2px solid ${accent}`,
+    }),
+    cardEmoji: {
+      fontSize: 36,
+      filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.5))",
+    },
+    cardBadge: (accent) => ({
+      background: `${accent}22`,
+      border: `1px solid ${accent}`,
+      color: accent,
+      fontSize: 10,
+      padding: "3px 8px",
+      borderRadius: 20,
+      fontFamily: "Georgia",
+    }),
+    cardBody: {
+      padding: "12px 16px",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "space-between",
+    },
+    cardName: {
+      fontSize: 15,
+      fontWeight: "700",
+      color: "#E8D5B7",
+    },
+    cardDesc: {
+      fontSize: 11,
+      color: "#8A6A50",
+      marginTop: 2,
+    },
+    favBtn: (active) => ({
+      background: "none",
+      border: "none",
+      fontSize: 22,
+      cursor: "pointer",
+      filter: active ? "none" : "grayscale(1) opacity(0.5)",
+    }),
+    filterRow: {
+      display: "flex",
+      gap: 8,
+      marginBottom: 16,
+      overflowX: "auto",
+      paddingBottom: 4,
+    },
+    filterChip: (active) => ({
+      flexShrink: 0,
+      padding: "6px 14px",
+      borderRadius: 20,
+      border: `1px solid ${active ? "#D4A017" : "#4A3020"}`,
+      background: active ? "#D4A017" : "transparent",
+      color: active ? "#1A0F0A" : "#8A6A50",
+      fontSize: 12,
+      cursor: "pointer",
+      fontFamily: "Georgia",
+    }),
+    input: {
+      width: "100%",
+      background: "#2A1810",
+      border: "1px solid #4A3020",
+      borderRadius: 8,
+      padding: "12px 14px",
+      color: "#F5E6D0",
+      fontSize: 15,
+      fontFamily: "Georgia",
+      boxSizing: "border-box",
+      marginBottom: 12,
+      outline: "none",
+    },
+    label: {
+      fontSize: 12,
+      color: "#A07850",
+      marginBottom: 6,
+      display: "block",
+      letterSpacing: 0.5,
+      textTransform: "uppercase",
+    },
+    select: {
+      width: "100%",
+      background: "#2A1810",
+      border: "1px solid #4A3020",
+      borderRadius: 8,
+      padding: "12px 14px",
+      color: "#F5E6D0",
+      fontSize: 14,
+      fontFamily: "Georgia",
+      boxSizing: "border-box",
+      marginBottom: 12,
+      outline: "none",
+    },
+    btn: {
+      width: "100%",
+      padding: "14px",
+      background: "linear-gradient(135deg, #8B4513, #D4A017)",
+      border: "none",
+      borderRadius: 8,
+      color: "#1A0F0A",
+      fontSize: 15,
+      fontWeight: "700",
+      fontFamily: "Georgia",
+      cursor: "pointer",
+      letterSpacing: 1,
+    },
+    resultBox: {
+      background: "linear-gradient(145deg, #2A1810, #1E1008)",
+      border: "1px solid #D4A017",
+      borderRadius: 12,
+      padding: 16,
+      marginTop: 16,
+    },
+    resultRow: {
+      display: "flex",
+      justifyContent: "space-between",
+      padding: "8px 0",
+      borderBottom: "1px solid #3A2010",
+      fontSize: 14,
+    },
+    totalRow: {
+      display: "flex",
+      justifyContent: "space-between",
+      padding: "12px 0",
+      fontSize: 18,
+      fontWeight: "700",
+      color: "#D4A017",
+    },
+    quoteCard: {
+      background: "#2A1810",
+      border: "1px solid #4A3020",
+      borderRadius: 10,
+      padding: 14,
+      marginBottom: 12,
+    },
+    portfolioCard: {
+      background: "linear-gradient(145deg, #2A1810, #1E1008)",
+      border: "1px solid #4A3020",
+      borderRadius: 10,
+      padding: 20,
+      textAlign: "center",
+      marginBottom: 12,
+    },
+    addBtn: {
+      background: "linear-gradient(135deg, #8B4513, #D4A017)",
+      border: "none",
+      borderRadius: 50,
+      width: 56,
+      height: 56,
+      fontSize: 28,
+      cursor: "pointer",
+      color: "#1A0F0A",
+      position: "fixed",
+      bottom: 24,
+      right: 24,
+      boxShadow: "0 4px 16px rgba(212,160,23,0.4)",
+      zIndex: 200,
+    },
+    modal: {
+      position: "fixed",
+      top: 0, left: 0, right: 0, bottom: 0,
+      background: "rgba(0,0,0,0.8)",
+      zIndex: 300,
+      display: "flex",
+      alignItems: "flex-end",
+    },
+    modalBox: {
+      background: "#2A1810",
+      borderRadius: "20px 20px 0 0",
+      padding: 24,
+      width: "100%",
+      boxSizing: "border-box",
+      borderTop: "2px solid #8B4513",
+    },
+    tag: {
+      display: "inline-block",
+      padding: "2px 8px",
+      background: "#D4A01722",
+      border: "1px solid #D4A017",
+      borderRadius: 10,
+      fontSize: 10,
+      color: "#D4A017",
+      marginRight: 6,
+    },
+  };
+
+  return (
+    <div style={styles.app}>
+      {/* Header */}
+      <div style={styles.header}>
+        <div style={styles.logo}>
+          <span style={styles.logoIcon}>🪵</span>
+          <div>
+            <div style={styles.logoText}>Kashta-Kala</div>
+            <div style={styles.tagline}>Digital Design Catalog for Carpenters</div>
+          </div>
+        </div>
+      </div>
+
+      {/* Nav */}
+      <div style={styles.nav}>
+        {[
+          { id: "catalog", label: "📐 Catalog" },
+          { id: "estimator", label: "📏 Estimator" },
+          { id: "quotes", label: "💰 Quotes" },
+          { id: "portfolio", label: "🏆 My Work" },
+        ].map((t) => (
+          <button key={t.id} style={styles.navBtn(tab === t.id)} onClick={() => setTab(t.id)}>
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      <div style={styles.body}>
+        {/* ───── CATALOG ───── */}
+        {tab === "catalog" && (
+          <div>
+            <div style={styles.sectionTitle}>Design Catalog</div>
+            <div style={styles.sectionSub}>Browse & favourite modern furniture designs</div>
+
+            <div style={styles.filterRow}>
+              {categories.map((c) => (
+                <button key={c} style={styles.filterChip(filterCat === c)} onClick={() => setFilterCat(c)}>
+                  {c}
+                </button>
+              ))}
+            </div>
+
+            {filtered.map((item) => (
+              <div key={item.id} style={styles.card(item.accent)}>
+                <div style={styles.cardHeader(item.color, item.accent)}>
+                  <span style={styles.cardEmoji}>{item.emoji}</span>
+                  <div style={{ textAlign: "right" }}>
+                    <div style={styles.cardBadge(item.accent)}>{item.category}</div>
+                    <div style={{ marginTop: 8, fontSize: 12, color: "#F5E6D0", opacity: 0.7 }}>
+                      Base: {item.baseArea} sq.ft
+                    </div>
+                  </div>
+                </div>
+                <div style={styles.cardBody}>
+                  <div>
+                    <div style={styles.cardName}>{item.name}</div>
+                    <div style={styles.cardDesc}>{item.desc}</div>
+                  </div>
+                  <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                    <button
+                      style={{
+                        background: "linear-gradient(135deg, #8B4513, #D4A017)",
+                        border: "none",
+                        borderRadius: 6,
+                        padding: "6px 10px",
+                        fontSize: 11,
+                        color: "#1A0F0A",
+                        fontWeight: "700",
+                        cursor: "pointer",
+                      }}
+                      onClick={() => {
+                        setSelectedDesign(item);
+                        setTab("estimator");
+                      }}
+                    >
+                      Estimate
+                    </button>
+                    <button style={styles.favBtn(favorites.includes(item.id))} onClick={() => toggleFav(item.id)}>
+                      ❤️
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+
+            {favorites.length > 0 && (
+              <div style={{ marginTop: 8, padding: "10px 14px", background: "#2A1810", borderRadius: 8, border: "1px solid #D4A01744" }}>
+                <span style={{ color: "#D4A017", fontSize: 13 }}>❤️ {favorites.length} design{favorites.length > 1 ? "s" : ""} favourited</span>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ───── ESTIMATOR ───── */}
+        {tab === "estimator" && (
+          <div>
+            <div style={styles.sectionTitle}>Material Estimator</div>
+            <div style={styles.sectionSub}>Calculate wood area & rough cost instantly</div>
+
+            {selectedDesign && (
+              <div style={{ background: "#2A1810", border: "1px solid #D4A017", borderRadius: 10, padding: "12px 16px", marginBottom: 16, display: "flex", alignItems: "center", gap: 12 }}>
+                <span style={{ fontSize: 28 }}>{selectedDesign.emoji}</span>
+                <div>
+                  <div style={{ color: "#D4A017", fontSize: 14, fontWeight: "700" }}>{selectedDesign.name}</div>
+                  <div style={{ color: "#8A6A50", fontSize: 11 }}>Base area: {selectedDesign.baseArea} sq.ft</div>
+                </div>
+                <button onClick={() => setSelectedDesign(null)} style={{ marginLeft: "auto", background: "none", border: "none", color: "#8A6A50", fontSize: 18, cursor: "pointer" }}>✕</button>
+              </div>
+            )}
+
+            <label style={styles.label}>Length (feet)</label>
+            <input
+              style={styles.input}
+              type="number"
+              placeholder="e.g. 6"
+              value={length}
+              onChange={(e) => setLength(e.target.value)}
+            />
+
+            <label style={styles.label}>Width (feet)</label>
+            <input
+              style={styles.input}
+              type="number"
+              placeholder="e.g. 4"
+              value={width}
+              onChange={(e) => setWidth(e.target.value)}
+            />
+
+            <label style={styles.label}>Wood Type</label>
+            <select
+              style={styles.select}
+              value={wood.name}
+              onChange={(e) => setWood(woodTypes.find((w) => w.name === e.target.value))}
+            >
+              {woodTypes.map((w) => (
+                <option key={w.name} value={w.name}>
+                  {w.name} — ₹{w.pricePerSqFt}/sq.ft ({w.density} density)
+                </option>
+              ))}
+            </select>
+
+            <label style={styles.label}>Labour Cost (₹)</label>
+            <input
+              style={styles.input}
+              type="number"
+              placeholder="e.g. 500"
+              value={labor}
+              onChange={(e) => setLabor(e.target.value)}
+            />
+
+            <button style={styles.btn} onClick={calculate}>
+              🔢 CALCULATE ESTIMATE
+            </button>
+
+            {estimateResult && (
+              <div style={styles.resultBox}>
+                <div style={{ color: "#D4A017", fontWeight: "700", marginBottom: 8, fontSize: 16 }}>
+                  📋 Estimate Result
+                </div>
+                {selectedDesign && (
+                  <div style={styles.resultRow}>
+                    <span style={{ color: "#8A6A50" }}>Design</span>
+                    <span>{estimateResult.design}</span>
+                  </div>
+                )}
+                <div style={styles.resultRow}>
+                  <span style={{ color: "#8A6A50" }}>Wood Type</span>
+                  <span>{estimateResult.wood}</span>
+                </div>
+                <div style={styles.resultRow}>
+                  <span style={{ color: "#8A6A50" }}>Area</span>
+                  <span>{estimateResult.sqft} sq.ft</span>
+                </div>
+                <div style={styles.resultRow}>
+                  <span style={{ color: "#8A6A50" }}>Material Cost</span>
+                  <span>₹{estimateResult.materialCost}</span>
+                </div>
+                <div style={styles.resultRow}>
+                  <span style={{ color: "#8A6A50" }}>Labour Cost</span>
+                  <span>₹{estimateResult.laborCost}</span>
+                </div>
+                <div style={styles.totalRow}>
+                  <span>Total Estimate</span>
+                  <span>₹{estimateResult.total}</span>
+                </div>
+                <button
+                  style={{ ...styles.btn, marginTop: 8, background: "linear-gradient(135deg, #2A5C2A, #4A9C4A)" }}
+                  onClick={saveQuote}
+                >
+                  💾 SAVE QUOTE
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ───── QUOTES ───── */}
+        {tab === "quotes" && (
+          <div>
+            <div style={styles.sectionTitle}>Saved Quotes</div>
+            <div style={styles.sectionSub}>All your price quotes stored here</div>
+
+            {quotes.length === 0 ? (
+              <div style={{ textAlign: "center", padding: "40px 20px", color: "#5A4030" }}>
+                <div style={{ fontSize: 48, marginBottom: 12 }}>📋</div>
+                <div style={{ fontSize: 15 }}>No quotes saved yet.</div>
+                <div style={{ fontSize: 12, marginTop: 6 }}>Use the Estimator tab to generate & save quotes.</div>
+              </div>
+            ) : (
+              quotes.map((q) => (
+                <div key={q.id} style={styles.quoteCard}>
+                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
+                    <span style={{ color: "#D4A017", fontWeight: "700", fontSize: 15 }}>{q.design}</span>
+                    <span style={{ color: "#5A4030", fontSize: 11 }}>{q.date}</span>
+                  </div>
+                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
